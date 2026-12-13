@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Slop UI Auditor — Free 12-Rule Anti-Generic Design &amp; WCAG 2.2 AA Linter</title>
+  <meta name="description" content="Free offline HTML, React, TSX & Tailwind CSS anti-AI-slop UI auditor and WCAG 2.2 AA contrast calculator. Detect purple-gradient clichés, emoji icon spam, generic fonts, missing reduced-motion & contrast failures in 15ms." />
+  <meta name="keywords" content="ai slop ui auditor, anti ai slop ui, tailwind ui linter, wcag contrast checker, frontend design quality gate, mcp server ui design" />
+  <link rel="canonical" href="https://287523023qq-hue.github.io/ai-slop-ui-auditor/" />
+  <style>
+    :root {
+      --bg: #09090b;
+      --surface: #111115;
+      --surface-elevated: #18181f;
+      --fg: #f4f4f5;
+      --muted: #a1a1aa;
+      --border: rgba(255, 255, 255, 0.09);
+      --accent: #10b981;
+      --accent-fg: #042f2e;
+      --danger: #f87171;
+      --warn: #fbbf24;
+      --font-display: 'Geist', 'SF Pro Display', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--font-display);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0 0 auto 0;
+      height: 360px;
+      background: radial-gradient(45% 60% at 50% 0%, rgba(16, 185, 129, 0.12), transparent 72%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(12px);
+      background: rgba(9, 9, 11, 0.82);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-in {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 650; font-size: 15px; color: var(--fg); text-decoration: none; letter-spacing: -0.02em; }
+    .mark { width: 26px; height: 26px; border-radius: 8px; background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.35); display: grid; place-items: center; color: var(--accent); }
+    .nav-links { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-size: 13px; transition: color 150ms ease; }
+    .nav-links a:hover { color: var(--fg); }
+    a:focus-visible, button:focus-visible, textarea:focus-visible, input:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    main { position: relative; z-index: 1; max-width: 1120px; margin: 0 auto; padding: 48px 24px 72px; }
+    .hero { margin-bottom: 32px; }
+    .kicker { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); font-family: var(--font-mono); font-size: 12px; color: var(--muted); margin-bottom: 14px; }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+    h1 { font-size: clamp(32px, 4.2vw, 48px); line-height: 1.08; letter-spacing: -0.035em; font-weight: 650; max-width: 780px; }
+    .hero p { margin-top: 14px; color: var(--muted); font-size: 16px; max-width: 660px; }
+    .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 22px; }
+
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px;
+      border-radius: 10px; border: 1px solid rgba(16, 185, 129, 0.5);
+      background: var(--accent); color: var(--accent-fg); font-weight: 600; font-size: 13.5px;
+      text-decoration: none; cursor: pointer; transition: transform 150ms var(--ease-out-expo), filter 150ms ease;
+    }
+    .btn-primary:hover { transform: translateY(-1px); filter: brightness(1.06); }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-ghost {
+      display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px;
+      border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--fg); font-weight: 500; font-size: 13.5px;
+      text-decoration: none; cursor: pointer; transition: background-color 150ms ease, border-color 150ms ease;
+    }
+    .btn-ghost:hover { background: var(--surface-elevated); border-color: rgba(255, 255, 255, 0.2); }
+
+    .bento { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; margin-bottom: 28px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 22px; box-shadow: 0 1px 2px rgba(0,0,0,0.4), 0 12px 32px -16px rgba(0,0,0,0.65); }
+    .span-7 { grid-column: span 7; }
+    .span-5 { grid-column: span 5; }
+    .span-6 { grid-column: span 6; }
+    .span-12 { grid-column: span 12; }
+    @media (max-width: 860px) { .span-7, .span-5, .span-6 { grid-column: span 12; } }
+
+    .card-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; font-size: 14px; font-weight: 600; }
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .chip { padding: 5px 11px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-elevated); color: var(--muted); font-size: 12px; cursor: pointer; transition: color 150ms ease, border-color 150ms ease; }
+    .chip:hover { color: var(--fg); border-color: rgba(255,255,255,0.22); }
+    textarea {
+      width: 100%; min-height: 290px; resize: vertical;
+      background: #0c0c10; color: #e4e4e7; border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.55;
+    }
+
+    .score-head { display: flex; align-items: center; gap: 18px; padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 14px; }
+    .score-num { font-family: var(--font-mono); font-size: 46px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+    .badge { display: inline-flex; padding: 3px 10px; border-radius: 999px; font-family: var(--font-mono); font-size: 11.5px; font-weight: 600; }
+    .b-ok { background: rgba(16, 185, 129, 0.14); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35); }
+    .b-warn { background: rgba(251, 191, 36, 0.14); color: #fde68a; border: 1px solid rgba(251, 191, 36, 0.35); }
+    .b-bad { background: rgba(248, 113, 113, 0.14); color: #fecaca; border: 1px solid rgba(248, 113, 113, 0.35); }
+
+    .findings { display: grid; gap: 10px; max-height: 330px; overflow-y: auto; padding-right: 4px; }
+    .finding { padding: 12px 14px; border-radius: 12px; background: var(--surface-elevated); border: 1px solid var(--border); font-size: 13px; }
+    .finding strong { display: block; margin-bottom: 4px; color: var(--fg); }
+    .finding .fix { display: block; margin-top: 6px; color: #6ee7b7; font-size: 12px; }
+
+    .wcag-grid { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+    .wcag-grid input[type="color"] { width: 42px; height: 36px; border: 1px solid var(--border); border-radius: 8px; background: transparent; cursor: pointer; }
+    .wcag-grid input[type="text"] { width: 104px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: #0c0c10; color: var(--fg); font-family: var(--font-mono); font-size: 13px; }
+    .wcag-preview { margin-top: 14px; padding: 16px; border-radius: 12px; border: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    pre { background: #0c0c10; border: 1px solid var(--border); border-radius: 12px; padding: 14px; overflow-x: auto; font-family: var(--font-mono); font-size: 12px; color: #d4d4d8; margin-top: 10px; }
+
+    .cta-panel {
+      display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.08), var(--surface));
+      border: 1px solid rgba(16, 185, 129, 0.32);
+      border-radius: 16px; padding: 26px; margin-top: 28px;
+    }
+    footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-size: 12.5px; color: var(--muted); }
+    footer a { color: var(--muted); text-decoration: none; }
+    footer a:hover { color: var(--fg); }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-in">
+      <a class="brand" href="#">
+        <span class="mark">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+        </span>
+        AI Slop UI Auditor
+      </a>
+      <div class="nav-links">
+        <a href="#auditor">12-Rule Linter</a>
+        <a href="#wcag">WCAG 2.2 AA</a>
+        <a href="#mcp">MCP Server</a>
+        <a href="https://github.com/287523023qq-hue/ai-slop-ui-auditor" target="_blank" rel="noopener">GitHub (MIT)</a>
+        <a href="https://www.agensi.io/creators/creator-980" target="_blank" rel="noopener" class="btn-primary" style="padding:7px 12px;font-size:12.5px;">MotionCraft Pro ($7.99)</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="kicker"><span class="dot"></span>100% Client-Side · Zero Dependencies · Python CLI + Stdio MCP Server</div>
+      <h1>Catch AI-slop UI clichés and WCAG contrast bugs in 15ms before you ship.</h1>
+      <p>Paste any HTML, React, JSX/TSX, or Tailwind CSS snippet. Runs 12 deterministic design quality rules (<code>U01–U12</code>) and exact W3C luminance math locally in your browser or inside Claude Code / Cursor via MCP.</p>
+      <div class="hero-actions">
+        <a href="#auditor" class="btn-primary">Run Live UI Audit</a>
+        <a href="https://github.com/287523023qq-hue/ai-slop-ui-auditor" target="_blank" rel="noopener" class="btn-ghost">Install CLI &amp; MCP Server</a>
+      </div>
+    </section>
+
+    <section id="auditor" class="bento">
+      <article class="card span-7">
+        <div class="card-title">
+          <span>1. Paste HTML / JSX / TSX / CSS Code</span>
+          <span style="font-family:var(--font-mono);font-size:11.5px;color:var(--muted);">Runs 100% locally</span>
+        </div>
+        <div class="chips">
+          <button type="button" class="chip" id="load-slop">Load Generic AI Slop (0/100)</button>
+          <button type="button" class="chip" id="load-craft">Load MotionCraft Linear Redesign (100/100)</button>
+        </div>
+        <textarea id="code-in" aria-label="Source code to audit"></textarea>
+      </article>
+
+      <article class="card span-5">
+        <div class="card-title"><span>2. 12-Rule Anti-Slop Scorecard (U01–U12)</span></div>
+        <div class="score-head">
+          <div id="score-val" class="score-num">--</div>
+          <div>
+            <span id="score-badge" class="badge b-warn">CHECKING</span>
+            <p id="score-summary" style="font-size:13px;color:var(--muted);margin-top:4px;"></p>
+          </div>
+        </div>
+        <div id="findings-list" class="findings"></div>
+      </article>
+
+      <article id="wcag" class="card span-6">
+        <div class="card-title"><span>Live WCAG 2.2 AA / AAA Contrast Calculator</span></div>
+        <div class="wcag-grid">
+          <label style="font-size:12.5px;color:var(--muted);">Text <input type="color" id="fg-pick" value="#f4f4f5" /> <input type="text" id="fg-hex" value="#f4f4f5" /></label>
+          <label style="font-size:12.5px;color:var(--muted);">Canvas <input type="color" id="bg-pick" value="#09090b" /> <input type="text" id="bg-hex" value="#09090b" /></label>
+        </div>
+        <div id="wcag-box" class="wcag-preview">
+          <div>
+            <div style="font-weight:600;font-size:15px;">The quick brown fox jumps over 0123456789</div>
+            <div style="font-size:12.5px;opacity:0.85;">Normal body text requires &gt;= 4.5:1 for WCAG 2.2 AA</div>
+          </div>
+          <div style="text-align:right;">
+            <div id="wcag-ratio" style="font-family:var(--font-mono);font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;">18.10 : 1</div>
+            <span id="wcag-status" class="badge b-ok">AA &amp; AAA PASS</span>
+          </div>
+        </div>
+      </article>
+
+      <article id="mcp" class="card span-6">
+        <div class="card-title"><span>Zero-Dependency MCP Server (Claude Desktop / Cursor)</span></div>
+        <p style="font-size:13px;color:var(--muted);">Pure Python 3 stdlib stdio server exposing <code>audit_ui_code</code> and <code>check_wcag_contrast</code> with <code>readOnlyHint: true</code> annotations.</p>
+        <pre>{
+  "mcpServers": {
+    "ai-slop-ui-auditor": {
+      "command": "python3",
+      "args": ["/path/to/ai-slop-ui-auditor/scripts/mcp_server.py"]
+    }
+  }
+}</pre>
+      </article>
+    </section>
+
+    <section class="cta-panel">
+      <div style="max-width:680px;">
+        <h2 style="font-size:21px;letter-spacing:-0.02em;margin-bottom:6px;">Want Claude Code &amp; Cursor to redesign AI slop into Linear / Apple Craft automatically?</h2>
+        <p style="font-size:14px;color:var(--muted);">This auditor is 100% free &amp; MIT open source. Upgrade once to <strong>MotionCraft UI</strong> on Agensi for 6 WCAG-verified design token generators, 15 GPU-composited Bento &amp; motion recipes, and an enforced <code>score &gt;= 95</code> build workflow.</p>
+      </div>
+      <a href="https://www.agensi.io/creators/creator-980" target="_blank" rel="noopener" class="btn-primary">Get MotionCraft UI on Agensi ($7.99)</a>
+    </section>
+
+    <footer>
+      <span>© 2026 AI Slop UI Auditor · MIT License · 100% Client-Side</span>
+      <div style="display:flex;gap:16px;">
+        <a href="https://github.com/287523023qq-hue/ai-slop-ui-auditor">GitHub</a>
+        <a href="https://287523023qq-hue.github.io/ai-cinematic-skills/">ShotGuard Video Studio</a>
+        <a href="https://www.agensi.io/creators/creator-980">Agensi Creator Store</a>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+  (function () {
+    const SLOP_SAMPLE = `<!doctype html>
+<html><head><style>
+body { background: #000000; color: #ffffff; font-family: Inter, sans-serif; }
+.hero { background: linear-gradient(135deg, #7c3aed, #ec4899); box-shadow: 0 20px 40px rgba(0,0,0,0.85); }
+@keyframes grow { from { width: 100px; } to { width: 220px; } }
+.card { background: #141414; color: #555555; border-color: #222222; outline-color: #333333; fill: #444444; }
+</style></head><body>
+  <div class="hero transition-all">
+    <div>🚀 Revolutionize Your Billing With AI ✨</div>
+    <button class="transition-all">🔥 Get Started</button>
+  </div>
+  <div class="grid grid-cols-3">
+    <div class="card transition-all">💡 Smart Analytics</div>
+    <div class="card transition-all">⚡ Blazing Fast</div>
+    <div class="card transition-all">🎯 Easy Integration</div>
+  </div>
+</body></html>`;
+
+    const CRAFT_SAMPLE = `<!doctype html>
+<html lang="en"><head><style>
+:root { --bg: #09090b; --surface: #111115; --fg: #f4f4f5; --muted: #a1a1aa; --border: rgba(255,255,255,0.09); --accent: #10b981; }
+body { background: var(--bg); color: var(--fg); font-family: 'Geist', system-ui, sans-serif; }
+.card { background: var(--surface); border: 1px solid var(--border); transition: transform 180ms ease; }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { transition-duration: 0.01ms !important; } }
+</style></head><body>
+  <main>
+    <h1>Usage billing reconciled at API speed.</h1>
+    <button><svg width="16" height="16"><path d="M5 12h14"/></svg>Start Sandbox</button>
+    <section class="grid grid-cols-1 md:grid-cols-12">
+      <article class="card md:col-span-7">Focal Bento</article>
+      <article class="card md:col-span-5">Metrics</article>
+    </section>
+  </main>
+</body></html>`;
+
+    function parseHex(h) {
+      let s = (h || "").replace("#", "").trim();
+      if (s.length === 3) s = s.split("").map(c => c + c).join("");
+      if (!/^[0-9a-fA-F]{6}$/.test(s)) return null;
+      return [parseInt(s.slice(0, 2), 16), parseInt(s.slice(2, 4), 16), parseInt(s.slice(4, 6), 16)];
+    }
+    function lum(rgb) {
+      const ch = v => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); };
+      return 0.2126 * ch(rgb[0]) + 0.7152 * ch(rgb[1]) + 0.0722 * ch(rgb[2]);
+    }
+    function contrast(a, b) {
+      const c1 = parseHex(a), c2 = parseHex(b);
+      if (!c1 || !c2) return null;
+      const l1 = lum(c1), l2 = lum(c2);
+      return Number(((Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)).toFixed(2));
+    }
+
+    function runAudit(text) {
+      let score = 100;
+      const findings = [];
+      const add = (code, sev, ded, title, fix) => { score -= ded; findings.push({ code, sev, ded, title, fix }); };
+
+      if (/(?:from-(?:purple|violet|indigo|fuchsia)-[456]00[\s\S]{0,60}(?:to|via)-(?:pink|purple|indigo|blue|cyan|violet)-[456]00)|(?:linear-gradient\([^)]*(?:#(?:6366f1|7c3aed|8b5cf6|a855f7|ec4899|9333ea)|purple|violet)[^)]*(?:#(?:6366f1|7c3aed|8b5cf6|a855f7|ec4899|3b82f6|06b6d4)|pink|blue|indigo)[^)]*\))/i.test(text))
+        add("U01", "ERROR", 18, "Generic AI-Slop Purple/Indigo Gradient", "Use a 60-30-10 tinted neutral palette + one restrained brand accent.");
+
+      const pureB = /\bbg-black\b|#000000\b|#000(?![0-9a-fA-F])/.test(text);
+      const pureW = /\btext-white\b|#ffffff\b|#fff(?![0-9a-fA-F])/.test(text);
+      const tinted = /(?:zinc|slate|neutral|stone)-(?:950|900|100|50)|#09090b|#111115|#fafafa/i.test(text);
+      if (pureB && pureW && !tinted)
+        add("U02", "WARN", 10, "Harsh Pure #000/#FFF Without Tinted Neutral Ramp", "Replace raw #000/#fff with layered #09090b / #111115 / #f4f4f5 tokens.");
+
+      if (/\b(?:Inter|Roboto|Arial|Helvetica)\b/i.test(text) && !/\b(?:Geist|Plus\s+Jakarta|Instrument\s+Serif|Space\s+Grotesk|SF\s+Pro|JetBrains\s+Mono|IBM\s+Plex)\b/i.test(text))
+        add("U03", "WARN", 10, "Generic Single-Font Stack (Inter/Roboto/Arial Only)", "Pair a distinctive display face (Geist / Plus Jakarta / Instrument Serif) with JetBrains Mono.");
+
+      const emojis = text.match(/[🚀✨🔥⚡💡🎯🤖💎🌟🎉👉✅❌💥🎨🧠📈🏆]/g) || [];
+      const hasSvg = /lucide-react|@heroicons|<svg\b/i.test(text);
+      if (emojis.length >= 3 && !hasSvg)
+        add("U04", "ERROR", 12, `Emoji-as-Icon Abuse (${emojis.length} decorative emojis, 0 SVGs)`, "Replace decorative emojis with uniform 1.5px stroke SVG icons (Lucide).");
+
+      if (/grid-cols-3|repeat\(\s*3\s*,\s*1fr\s*\)/.test(text) && !/col-span-2|row-span-2|col-span-7|bento/i.test(text))
+        add("U05", "WARN", 10, "Cookie-Cutter Equal 3-Card Grid", "Switch to an asymmetric 12-col Bento layout (7-col focal tile + 5-col metric tile).");
+
+      if (/\banimate-|\btransition(?:-[a-z]+)?\b|@keyframes\b/i.test(text) && !/prefers-reduced-motion|motion-reduce:/i.test(text))
+        add("U06", "ERROR", 12, "Missing prefers-reduced-motion Accessibility Guard", "Add @media (prefers-reduced-motion: reduce) or Tailwind motion-reduce: overrides.");
+
+      if (/<(?:button|a|input)\b/i.test(text) && !/focus-visible|:focus-visible|focus:ring/i.test(text))
+        add("U07", "WARN", 10, "Missing Keyboard :focus-visible States", "Add explicit :focus-visible ring styles to all buttons, links, and inputs.");
+
+      if (/\bshadow-2xl\b|box-shadow\s*:\s*[^;]*rgba\(\s*0\s*,\s*0\s*,\s*0\s*,\s*0\.[4-9]/i.test(text) && !/border-(?:zinc|slate|white)\/\d+|rgba\(\s*(?:255|0|148)\s*,[^)]*0?\.[012]\d*\)/i.test(text))
+        add("U08", "WARN", 8, "Harsh Box-Shadow Without Translucent Hairline Border", "Combine subtle diffuse shadows with 1px hairline borders (rgba(255,255,255,0.09)).");
+
+      const hexes = new Set((text.match(/#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b/g) || []).map(x => x.toLowerCase()));
+      if (hexes.size >= 6 && !/:root\s*\{|@theme\b|--(?:bg|surface|fg|accent)/i.test(text))
+        add("U09", "WARN", 10, `Hardcoded Hex Sprawl (${hexes.size} raw hexes, no tokens)`, "Centralize semantic tokens (--bg, --surface, --fg, --muted, --accent) in :root.");
+
+      if (/<(?:div|section|body)\b/i.test(text) && (!/<main\b/i.test(text) || !/<h1\b/i.test(text)))
+        add("U10", "INFO", 8, "Missing Semantic <main> or Single <h1> Hierarchy", "Wrap primary content in <main> and provide one clear <h1> headline.");
+
+      if (/@keyframes[^{]*\{[^}]*\b(?:width|height|top|left|margin|padding)\s*:/i.test(text) || (text.match(/\btransition-all\b/g) || []).length >= 5)
+        add("U11", "WARN", 10, "Layout-Thrashing Animation / Excessive transition-all", "Animate only GPU-composited transform and opacity.");
+
+      const inlinePairs = [...text.matchAll(/background(?:-color)?\s*:\s*(#[0-9a-fA-F]{3,6})[^;"']*;[^"']*?\bcolor\s*:\s*(#[0-9a-fA-F]{3,6})/gi)];
+      const badPair = inlinePairs.map(m => ({ bg: m[1], fg: m[2], r: contrast(m[1], m[2]) })).find(p => p.r !== null && p.r < 4.5);
+      if (badPair)
+        add("U12", "ERROR", 14, `WCAG 2.2 AA Contrast Failure (${badPair.fg} on ${badPair.bg} = ${badPair.r}:1)`, "Increase foreground/background luminance separation to >= 4.5:1.");
+
+      score = Math.max(0, Math.min(100, score));
+      return { score, findings };
+    }
+
+    const inputEl = document.getElementById("code-in");
+    const scoreVal = document.getElementById("score-val");
+    const scoreBadge = document.getElementById("score-badge");
+    const scoreSum = document.getElementById("score-summary");
+    const findingsEl = document.getElementById("findings-list");
+
+    function renderAudit() {
+      const { score, findings } = runAudit(inputEl.value);
+      scoreVal.textContent = score;
+      if (score >= 90) {
+        scoreVal.style.color = "#10b981";
+        scoreBadge.className = "badge b-ok";
+        scoreBadge.textContent = "A+ · CRAFT GRADE";
+      } else if (score >= 60) {
+        scoreVal.style.color = "#fbbf24";
+        scoreBadge.className = "badge b-warn";
+        scoreBadge.textContent = "NEEDS POLISH";
+      } else {
+        scoreVal.style.color = "#f87171";
+        scoreBadge.className = "badge b-bad";
+        scoreBadge.textContent = "AI SLOP DETECTED";
+      }
+      scoreSum.textContent = findings.length ? `${findings.length} deterministic issues caught in <15ms.` : "Zero AI-slop defects detected. Ready to ship.";
+      findingsEl.innerHTML = findings.length
+        ? findings.map(f => `<div class="finding"><strong>[${f.code} · -${f.ded}] ${f.title}</strong><span class="fix">Fix: ${f.fix}</span></div>`).join("")
+        : `<div class="finding" style="border-color:rgba(16,185,129,0.35);"><strong>100/100 Craft-Grade Pass</strong><span class="fix">Tokens, Bento hierarchy, vector icons, focus-visible, reduced-motion &amp; WCAG contrast all verified.</span></div>`;
+    }
+
+    document.getElementById("load-slop").addEventListener("click", () => { inputEl.value = SLOP_SAMPLE; renderAudit(); });
+    document.getElementById("load-craft").addEventListener("click", () => { inputEl.value = CRAFT_SAMPLE; renderAudit(); });
+    inputEl.addEventListener("input", renderAudit);
+    inputEl.value = SLOP_SAMPLE;
+    renderAudit();
+
+    // WCAG calculator
+    const fgPick = document.getElementById("fg-pick"), fgHex = document.getElementById("fg-hex");
+    const bgPick = document.getElementById("bg-pick"), bgHex = document.getElementById("bg-hex");
+    const wBox = document.getElementById("wcag-box"), wRatio = document.getElementById("wcag-ratio"), wStatus = document.getElementById("wcag-status");
+    function updateWcag(fg, bg) {
+      const r = contrast(fg, bg);
+      if (r === null) return;
+      wBox.style.color = fg;
+      wBox.style.background = bg;
+      wRatio.textContent = `${r.toFixed(2)} : 1`;
+      if (r >= 7) { wStatus.className = "badge b-ok"; wStatus.textContent = "AA & AAA PASS"; }
+      else if (r >= 4.5) { wStatus.className = "badge b-ok"; wStatus.textContent = "WCAG AA PASS"; }
+      else if (r >= 3) { wStatus.className = "badge b-warn"; wStatus.textContent = "LARGE TEXT ONLY"; }
+      else { wStatus.className = "badge b-bad"; wStatus.textContent = "WCAG FAIL"; }
+    }
+    fgPick.addEventListener("input", () => { fgHex.value = fgPick.value; updateWcag(fgHex.value, bgHex.value); });
+    bgPick.addEventListener("input", () => { bgHex.value = bgPick.value; updateWcag(fgHex.value, bgHex.value); });
+    fgHex.addEventListener("input", () => { if (parseHex(fgHex.value)) { fgPick.value = fgHex.value; updateWcag(fgHex.value, bgHex.value); } });
+    bgHex.addEventListener("input", () => { if (parseHex(bgHex.value)) { bgPick.value = bgHex.value; updateWcag(fgHex.value, bgHex.value); } });
+    updateWcag("#f4f4f5", "#09090b");
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+# AI Slop UI Auditor — Free Anti-Generic UI Linter & WCAG 2.2 AA MCP Server
+
+> Zero-dependency deterministic 12-rule frontend UI quality gate (U01-U12), mathematical WCAG 2.2 AA contrast checker, interactive client-side web tool, and Python 3 stdio MCP server for Claude Desktop, Cursor, and Claude Code.
+
+- [Live Interactive Web Auditor](https://287523023qq-hue.github.io/ai-slop-ui-auditor/)
+- [Open-Source Repository (MIT)](https://github.com/287523023qq-hue/ai-slop-ui-auditor)
+- [MotionCraft UI Pro ($7.99 on Agensi)](https://www.agensi.io/creators/creator-980)

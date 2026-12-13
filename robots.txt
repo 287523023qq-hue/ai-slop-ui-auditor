@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://287523023qq-hue.github.io/ai-slop-ui-auditor/sitemap.xml
