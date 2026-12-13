@@ -2,6 +2,8 @@
 
 > Zero-dependency deterministic frontend quality gate (`U01–U12`) + exact W3C WCAG 2.2 AA contrast engine + stdio **Model Context Protocol (MCP)** server for **Claude Desktop, Cursor, Windsurf & Claude Code**. Runs in `<15ms`, 100% locally, MIT licensed.
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-287523023qq-hue-ai-slop-ui-auditor-2fad1580/badge.svg)](https://www.tensorblock.co/mcp/servers/github-287523023qq-hue-ai-slop-ui-auditor-2fad1580)
+
 [![Live Web Auditor](https://img.shields.io/badge/Live_Web_Tool-Free_Online_Auditor-10b981?style=flat-square)](https://287523023qq-hue.github.io/ai-slop-ui-auditor/)
 [![MCP Server](https://img.shields.io/badge/MCP_Server-v1.0.0_Stdio-2563eb?style=flat-square)](#mcp-server-setup-claude-desktop--cursor--claude-code)
 [![MotionCraft Pro](https://img.shields.io/badge/MotionCraft_UI_Pro-%247.99_on_Agensi-8b5cf6?style=flat-square)](https://www.agensi.io/creators/creator-980)
