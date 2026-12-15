@@ -11,7 +11,8 @@
 
 Stop shipping interfaces that scream *"AI-generated in 5 seconds."*
 
-- **Try Free Online (Zero Login, 100% Client-Side)**: [**AI Slop UI Auditor Web Tool**](https://287523023qq-hue.github.io/ai-slop-ui-auditor/)
+- **Try Free Online (Zero Login, 100% Client-Side)**: [**AI Slop UI Auditor Web Studio**](https://gaoyaguo.eu.cc/ui-auditor/) · [GitHub Pages Mirror](https://287523023qq-hue.github.io/ai-slop-ui-auditor/)
+- **Zero-Install Remote MCP Endpoint (Official MCP Registry: `cc.eu.gaoyaguo/ai-slop-ui-auditor`)**: `https://gaoyaguo.eu.cc/mcp/ui-auditor` (Streamable HTTP — connect in 1 click without Python!)
 - **Need Full Redesigns, 6 Presets & 15 Bento/Motion Recipes?**: [**MotionCraft UI Pro (`$7.99`) on Agensi**](https://www.agensi.io/creators/creator-980)
 
 ## What It Catches Deterministically (`U01–U12`)
